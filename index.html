@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>關島儲能案 3D 配置</title>
+<title>GPA02 儲能案 3D 配置</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,7 @@ button,select,input{font:inherit;color:inherit}
  <div class="top">
   <div>
    <h1>同一場域，切換 3.86／5.44 MVA PCS 方案</h1>
-   <p class="sub">關島儲能案 GPA02｜依 1207 平面配置圖建置｜BESS、主變、GIS、CGIS 位置兩案共用，只有 PCS＋TR 這層會切換</p>
+   <p class="sub">GPA02 儲能案｜依 1207 平面配置圖建置｜BESS、主變、GIS、CGIS 位置兩案共用，只有 PCS＋TR 這層會切換</p>
   </div>
   <div class="seg" role="group" aria-label="PCS 方案">
    <button id="b386" aria-pressed="false">3.86 MVA × 108</button>
@@ -78,15 +78,43 @@ button,select,input{font:inherit;color:inherit}
 #info .live{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .empty{color:var(--mute);font-size:14px}
 .area{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:0;font-size:14px}.area dt{color:var(--mute);white-space:nowrap}.area dd{margin:0}.area i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.spd2{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.spd2 button{border:0!important;border-radius:0!important;min-height:40px}.spd2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;font-size:13px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 @media(max-width:980px){.view{grid-template-columns:minmax(0,1fr)}.stage{height:62vh}}
 </style>
+<style>
+.ems{background:#141210;color:#ece8e2}
+.ems .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.ems h2{margin:0;font-size:20px}
+.pill{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid #5d5850;color:#d8d2c8;white-space:nowrap}
+.pill.sim{background:#c8371e;border-color:#c8371e;color:#fff}
+.pill.mode{border-color:#e0b04a;color:#e0b04a}
+.clock{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spd{display:inline-flex;border:1px solid #3a3530;border-radius:8px;overflow:hidden}
+.spd button{background:none;border:0;color:#ece8e2;padding:8px 12px;min-height:40px;cursor:pointer;font-size:14px;white-space:nowrap}
+.spd button[aria-pressed=true]{background:#ece8e2;color:#141210}
+.lk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;background:#3a3530;border:1px solid #3a3530;margin-top:14px}
+.lk div{background:#1d1a17;padding:10px 12px}
+.lk b{display:block;font-size:clamp(18px,1.9vw,26px);line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lk span{font-size:12.5px;color:#a39d94}
+.lk em{font-style:normal;font-size:12.5px;color:#a39d94;display:block;white-space:nowrap}
+@media(max-width:1000px){.lk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){.lk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band ems" style="padding-top:18px;padding-bottom:18px"><div class="wrap">
+ <div class="row">
+  <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center"><h2>EMS 監控</h2><span class="pill sim">模擬資料</span><span class="pill mode" id="mode">—</span></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="clock" id="clk">—</span><span class="pill">當地時間 UTC+10</span>
+   <div class="spd" role="group" aria-label="模擬速度"><button data-s="1">即時</button><button data-s="60">60 倍</button><button data-s="600">600 倍</button><button id="pause">暫停</button></div></div>
+ </div>
+ <div class="lk" id="lk"></div>
+</div></section>
 <main class="band" style="padding-top:8px"><div class="wrap view">
  <div class="stage" id="stage">
   <div class="load" id="load">載入 3D 模型中…</div>
   <div class="views">
-   <button data-v="site">用地全區</button><button data-v="all">全景</button><button data-v="top">俯視</button><button data-v="sub">變電區</button><button data-v="z1">第 1 區</button><button data-v="pcs">PCS 列近看</button>
+   <button data-v="site">用地全區</button><button data-v="all">全景</button><button data-v="top">俯視</button><button data-v="sub">變電區</button><button data-v="z1">第 1 區</button><button data-v="pcs">PCS 列近看</button><button data-v="yard">暫存區</button>
   </div>
   <div class="hint">拖曳旋轉・右鍵平移・滾輪縮放・點設備看資料</div>
  </div>
@@ -96,6 +124,13 @@ button,select,input{font:inherit;color:inherit}
    <p class="sub" style="font-size:14px;margin:2px 0 8px">13.48 公頃・約 40,780 坪</p>
    <dl class="area"><dt><i style="background:#c8371e"></i>主基地</dt><dd>118,809 m²・11.88 ha・35,940 坪</dd><dt><i style="background:#3d6fa8"></i>西南側地塊</dt><dd>16,000 m²・1.60 ha・4,840 坪</dd><dt><i style="background:#141210"></i>設備區外框</dt><dd>35,774 m²・占用地 26.5%</dd></dl>
   </div>
+  <div class="card" id="trc"><h3>施工搬運模擬（跨運車）</h3>
+   <div class="tool"><button id="trgo">開始搬運</button><button id="trfin">直接完成</button>
+    <div class="spd2" role="group" aria-label="搬運速度"><button data-ts="10">10 倍</button><button data-ts="50">50 倍</button><button data-ts="200">200 倍</button></div>
+    <label><input type="checkbox" id="trf"> 鏡頭跟隨 1 號車</label></div>
+   <div class="bar" style="height:8px;margin-top:10px"><i id="trbar" style="width:0%"></i></div>
+   <p class="empty" id="trtx" style="margin:6px 0 0">2 台跨運車從東側暫存區運入：1 號車負責第 1–3 區、2 號車負責第 4–6 區。每套先放 PCS＋TR，再放它的電池櫃。</p>
+  </div>
   <div class="card"><h3>找設備</h3>
    <div class="tool"><input type="search" id="q" placeholder="A305、A101-2、CGIS 3" aria-label="設備編號"><button id="go">找</button></div>
    <div class="empty" id="qmsg" style="margin-top:6px"></div>
@@ -103,7 +138,7 @@ button,select,input{font:inherit;color:inherit}
   <div class="card" id="info" aria-live="polite"><p class="empty">點選任一台設備（BESS、PCS＋TR、CGIS、主變…）會顯示規格、所屬集電區與配對關係。點 PCS 會同時標出它接的 BESS。</p></div>
   <div class="card"><h3>顯示</h3>
    <div class="tool">
-    <label>著色 <select id="cmode"><option value="type">依設備類型</option><option value="zone">依集電區（CGIS）</option></select></label>
+    <label>著色 <select id="cmode"><option value="type">依設備類型</option><option value="zone">依集電區（CGIS）</option><option value="soc">BESS 的 SOC</option><option value="temp">溫度</option><option value="load">PCS 負載率</option></select></label>
     <label><input type="checkbox" id="lbl" checked> 標籤</label>
     <label><input type="checkbox" id="ids"> PCS 編號</label>
     <label><input type="checkbox" id="lot" checked> 用地範圍</label>
@@ -123,6 +158,22 @@ tr.d td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
 .notes{margin:0;padding-left:1.2em;font-size:15px}.notes li{margin-bottom:6px}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+.grid3{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.9fr);gap:16px}
+.chart{position:relative;height:150px}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.alist{list-style:none;margin:0;padding:0;font-size:14px;max-height:340px;overflow:auto}
+.alist li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.alist time{color:var(--mute);font-variant-numeric:tabular-nums}
+.lv{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:3px}.bar i{display:block;height:100%;border-radius:3px;background:#2f8a7e}
+@media(max-width:1100px){.grid3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:8px;padding-bottom:8px"><div class="wrap grid3">
+ <div class="card"><h3>各集電區即時狀態（本方案）</h3><div class="scroll"><table><thead><tr><th>集電區</th><th>PCS 運轉</th><th>P MW</th><th>Q MVAr</th><th>平均 SOC</th><th>最高溫</th><th>主變負載</th></tr></thead><tbody id="zt"></tbody></table></div></div>
+ <div class="card"><h3>併網點有功（MW）｜實線 = 實際、虛線 = 調度指令</h3><div class="chart"><svg id="cp"></svg></div>
+  <h3 style="margin-top:12px">全場平均 SOC（%）</h3><div class="chart" style="height:110px"><svg id="cs"></svg></div></div>
+ <div class="card"><h3>告警與事件</h3><ul class="alist" id="al"></ul></div>
+</div></section>
 <section class="band" style="padding-top:8px"><div class="wrap cols">
  <div>
   <h2>兩案差異</h2>
@@ -137,8 +188,10 @@ tr.d td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
    <li>5.44 MVA 的 PCS＋TR 外形沿用 3.86 的占位尺寸（2.9 × 9.7 m），圖面也註明待原廠確認。</li>
    <li>3.86 方案圖面沒有編號，模型依集電區由西到東編為 A101～A618，每套配同欄 2 櫃（-1 靠近 PCS）。需你確認正式編號。</li>
    <li>用地面積是沿 PDF 上的地界線量出來的（比例同上），主基地與西南側地塊共用一段界線；另有一段約 7.8 m 的缺口以直線補齊。報地籍或申請文件前，請以地籍圖或測量成果為準。</li>
+   <li>搬運模擬的暫存區位置（東側場外）、跨運車尺寸與速度（重車 2.5 m/s、空車 3.5 m/s、每次吊放動作約 1 分鐘，落位後另計 10 分鐘定位、校水平與鎖固，兩台車同時作業各計一半）都是假設值，PCS＋TR 重量也還沒確認是否在跨運車額定內，需依實際進場動線與原廠重量修正。</li>
    <li>北向假設為圖面上方；主變由北到南暫編 MTR #1～#6；AUXTR 在盤列中的位置為示意。</li>
-   <li>每台設備已預留 SOC、溫度、P/Q 等欄位，EMS 接上後可即時顯示。</li>
+   <li>EMS 畫面目前是<b>模擬資料</b>：依「09–15 時以 60 MW 充電吸收光電、17–21 時以 90 MW 放電、其餘時間調頻待命」的排程，把指令平均分給運轉中的 PCS，再依每櫃 5.325 MWh 計算 SOC。溫度、告警和故障是隨機產生的。你的 EMS 寫好後，換成實際點位就是真的數位孿生。</li>
+   <li>BESS 的 SOC 兩案共用（同一批電池），切換方案時電池狀態會保留，只換 PCS。</li>
   </ol>
  </div>
 </div></section>
@@ -234,7 +287,7 @@ const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E3=new THREE.Euler(),P=new
 const pick=[];
 for(const key in B){const[g,geo]=key.split('|'),L=B[key];const m=new THREE.InstancedMesh(GEO[geo],MAT,L.length);m.castShadow=m.receiveShadow=true;m.userData.own=[];
  L.forEach((p,i)=>{E3.set(...(p.rot||[0,0,0]));Q.setFromEuler(E3);const hy=p.rot?p.w/2:p.h/2;P.set(p.x,p.y+hy,p.z);SC.set(p.w,p.h,p.d);
-  M4.compose(P,Q,SC);m.setMatrixAt(i,M4);m.setColorAt(i,col.setHex(p.col));m.userData.own[i]=p.o;p.o.parts.push([m,i]);p.o.base.push(p.col);});
+  M4.compose(P,Q,SC);m.setMatrixAt(i,M4);m.setColorAt(i,col.setHex(p.col));m.userData.own[i]=p.o;p.o.parts.push([m,i]);p.o.base.push(p.col);(p.o.mats??=[]).push(M4.clone());});
  m.instanceColor.needsUpdate=true;grp[g].add(m);pick.push(m);}
 
 /* ---- labels ---- */
@@ -258,7 +311,7 @@ function idVis(){idG.visible=$('ids').checked;idG.children.forEach(s=>s.visible=
 
 /* ---- option switch ---- */
 let anim=null;
-function setOpt(k,first){opt=k;kpis();idVis();try{history.replaceState(null,'','#mva-'+k)}catch(e){}
+function setOpt(k,first){opt=k;if(!first&&window.__tr&&window.__tr.on)window.__trStart();kpis();idVis();try{history.replaceState(null,'','#mva-'+k)}catch(e){}
  const on=grp[k],off=grp[k==='386'?'544':'386'];on.visible=true;
  if(first||RM){on.scale.y=1;off.scale.y=.001;off.visible=false;}else{const t0=performance.now(),a=off.scale.y,b=on.scale.y;anim=t=>{const u=Math.min(1,(t-t0)/700),e=u*u*(3-2*u);off.scale.y=Math.max(.001,a*(1-e));on.scale.y=Math.max(.001,b+(1-b)*e);if(u>=1){off.visible=false;anim=null;}};}
  if(sel&&sel.kind==='PCS'&&sel.opt!==k)select(null);else if(sel)select(sel);recolor();}
@@ -272,10 +325,18 @@ function recolor(){const mode=$('cmode').value,hl=new Set([sel,...linked(sel)].f
  objs.forEach(o=>o.parts.forEach(([m,i],j)=>{tmp.setHex(o.base[j]);
   if(mode==='zone'&&(o.kind==='BESS'||o.kind==='PCS')&&j>0){tmp.lerp(new THREE.Color(ZC[o.data.zone-1]),.55);}
   if(mode==='zone'&&o.kind==='CGIS'&&j>0)tmp.lerp(new THREE.Color(ZC[+o.data.id.slice(-1)-1]),.55);
+  if(j>0&&o.s&&(o.kind==='BESS'||o.kind==='PCS')){
+   if(mode==='soc'&&o.kind==='BESS')tmp.copy(ramp(RS,o.s.soc/100));
+   if(mode==='temp')tmp.copy(ramp(RT,(o.s.temp-24)/(o.kind==='BESS'?14:40)));
+   if(mode==='load'&&o.kind==='PCS')tmp.copy(ramp(RL,Math.abs(o.s.p)/OPT[o.opt].mw));
+   const st=stat(o);if(st==='off')tmp.setHex(0x4b4b4b);else if(st==='trip')tmp.setHex(0xe01e5a);else if(st==='warn')tmp.lerp(new THREE.Color(0xf2a900),.75);}
   if(hl.size&&hl.has(o))tmp.lerp(ACC,o===sel?.75:.5);m.setColorAt(i,tmp);touched.add(m);}));
  touched.forEach(m=>m.instanceColor.needsUpdate=true);legend();}
-function legend(){const z=$('cmode').value==='zone';
- const L=z?ZC.map((c,i)=>[c,`第 ${i+1} 區 / CGIS #${i+1}`]):[[C.bess,'BESS 20 呎'],[OPT['386'].col,'PCS＋TR 3.86'],[OPT['544'].col,'PCS＋TR 5.44'],[C.acb,'ACB／DCP'],[C.cgis,'CGIS'],[C.mtr,'主變 MTR'],[C.gen,'緊急發電機'],[0xc8371e,'選取／地界']];
+function legend(){const md=$('cmode').value,z=md==='zone';
+ const G={soc:[[RS[0],'SOC 0%'],[RS[1],'50%'],[RS[2],'100%']],temp:[[RT[0],'24°C 以下'],[RT[1],'中'],[RT[2],'高溫']],load:[[RL[0],'PCS 0%'],[RL[1],'50%'],[RL[2],'滿載']]};
+ const ST=[[0x4b4b4b,'維修／停機'],[0xe01e5a,'跳脫'],[0xf2a900,'溫度警告']];
+ if(G[md]){$('legend').innerHTML=[...G[md],...ST].map(([c,t])=>`<div><i style="background:#${c.toString(16).padStart(6,'0')}"></i>${esc(t)}</div>`).join('');return;}
+ const L=z?ZC.map((c,i)=>[c,`第 ${i+1} 區 / CGIS #${i+1}`]):[[C.bess,'BESS 20 呎'],[OPT['386'].col,'PCS＋TR 3.86'],[OPT['544'].col,'PCS＋TR 5.44'],[C.acb,'ACB／DCP'],[C.cgis,'CGIS'],[C.mtr,'主變 MTR'],[C.gen,'緊急發電機'],[0xc8371e,'選取／地界'],[0x4b4b4b,'維修／停機'],[0xe01e5a,'跳脫']];
  $('legend').innerHTML=L.map(([c,t])=>`<div><i style="background:#${c.toString(16).padStart(6,'0')}"></i>${esc(t)}</div>`).join('');}
 const SPEC={BESS:'SK 20 呎 BESS',PCS:'GE 升壓變壓器＋PCS',CGIS:'34.5 kV CGIS',AUX:'輔電盤列（AUXTR＋分區盤）',GEN:'緊急發電機貨櫃',TANK:'發電機油槽',MTR:'主變壓器',GIS:'115 kV GIS',EMS:'EMS 戰情中心'};
 function info(o){if(!o){$('info').innerHTML='<p class="empty">點選任一台設備會顯示規格與配對關係。</p>';return;}
@@ -294,7 +355,7 @@ function info(o){if(!o){$('info').innerHTML='<p class="empty">點選任一台設
  else if(o.kind==='TANK'){t='油槽';rows=[['容量','圖面未標']];}
  rows.push(['位置',pos]);
  $('info').innerHTML=`<p class="ttl">${esc(t)}</p><span class="tag">${esc(SPEC[o.kind])}</span>${o.kind==='PCS'?`<span class="tag">${esc(O.name)}</span>`:''}<dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`+
-  (live.length?`<div class="live"><dl>${live.map(a=>`<dt>${esc(a)}</dt><dd>—</dd>`).join('')}</dl><p class="empty" style="margin:6px 0 0">即時值待 EMS 連線</p></div>`:'');}
+  (live.length?`<div class="live"><dl>${live.map(a=>`<dt>${esc(a)}</dt><dd>${esc(liveVal(o,a))}</dd>`).join('')}</dl><p class="empty" style="margin:6px 0 0">模擬值；EMS 接上後換成實際值</p></div>`:'');}
 function select(o){sel=o;info(o);if(linkLine){scene.remove(linkLine);linkLine.geometry.dispose();linkLine=null;}
  const L=linked(o);if(o&&L.length){const p=[],y=4.2;L.forEach(b=>p.push(o.data.x,y,o.data.z,b.data.x,y,b.data.z));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
   linkLine=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xc8371e,depthTest:false}));linkLine.renderOrder=8;scene.add(linkLine);}
@@ -309,7 +370,7 @@ R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-dow
 let fly=null;
 function go(pos,tgt){if(RM){cam.position.set(...pos);ctl.target.set(...tgt);return;}const p0=cam.position.clone(),t0=ctl.target.clone(),P1=new THREE.Vector3(...pos),T1=new THREE.Vector3(...tgt),s=performance.now();
  fly=t=>{const u=Math.min(1,(t-s)/900),e=u<.5?2*u*u:1-(-2*u+2)**2/2;cam.position.lerpVectors(p0,P1,e);ctl.target.lerpVectors(t0,T1,e);if(u>=1)fly=null;};}
-const V={site:[[40,520,260],[40,0,-30]],all:[[-170,170,200],[-20,0,0]],top:[[-.1,330,.1],[0,0,0]],sub:[[-135,55,70],[-55,0,-5]],z1:[[70,50,-30],[15,0,-82]],pcs:[[-5,16,-50],[-5,1,-75]]};
+const V={yard:[[175,40,-45],[105,0,0]],site:[[40,520,260],[40,0,-30]],all:[[-170,170,200],[-20,0,0]],top:[[-.1,330,.1],[0,0,0]],sub:[[-135,55,70],[-55,0,-5]],z1:[[70,50,-30],[15,0,-82]],pcs:[[-5,16,-50],[-5,1,-75]]};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(...V[b.dataset.v]));
 function focus(o){const d=o.data;go([d.x+18,22,d.z+26],[d.x,1,d.z]);select(o);}
 function find(){const q=$('q').value.trim().toUpperCase().replace(/\s+/g,'');let o=null;
@@ -326,8 +387,148 @@ $('cmode').onchange=recolor;$('lbl').onchange=e=>lblG.visible=e.target.checked;$
 function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
 cam.position.set(...V.all[0]);ctl.target.set(...V.all[1]);
-setOpt(opt,true);legend();$('load').remove();
-R.setAnimationLoop(t=>{anim&&anim(t);fly&&fly(t);ctl.update();R.render(scene,cam);});
+/* ---- EMS simulation ---- */
+const RS=[0xc8371e,0xe0b04a,0x2f8a7e],RT=[0x3d6fa8,0xe0b04a,0xc8371e],RL=[0xd9d4ca,0x7f9bb5,0x1f3f63];
+function ramp(st,v){v=Math.max(0,Math.min(1,v));const c=new THREE.Color(st[0]);return v<.5?c.lerp(new THREE.Color(st[1]),v*2):new THREE.Color(st[1]).lerp(new THREE.Color(st[2]),(v-.5)*2);}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const sim={t:Date.now()+10*3600e3,speed:60,run:true,hist:[],al:[],pcur:0,f:60,reg:0,q:0};
+const BO=objs.filter(o=>o.kind==='BESS'),PO=objs.filter(o=>o.kind==='PCS');
+BO.forEach(o=>o.s={soc:rnd(42,58),temp:rnd(25,27),p:0,k:rnd(.97,1.03),warn:0});
+PO.forEach(o=>o.s={st:'run',p:0,q:0,temp:rnd(32,36),until:0});
+const grpB={};['386','544'].forEach(k=>{grpB[k]={};BO.forEach(b=>(grpB[k][b.data['pcs'+k]]??=[]).push(b));});
+['386','544'].forEach(k=>{const L=PO.filter(p=>p.opt===k);const o=L[Math.floor(Math.random()*L.length)];o.s.st='off';});
+function stat(o){if(o.kind==='PCS')return o.s.st==='run'?null:o.s.st;return o.s.warn>sim.t?'warn':null;}
+const gh=t=>{const d=new Date(t);return d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600;};
+const hm=t=>{const d=new Date(t);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');};
+function sched(h){if(h>=9&&h<15)return['充電・吸收日間光電',-60];if(h>=17&&h<21)return['放電・晚間尖峰',90];return['調頻／備轉待命',0];}
+function alarm(lv,dev,msg){sim.al.unshift({t:sim.t,lv,dev,msg});sim.al.length=Math.min(sim.al.length,40);}
+alarm('i','EMS','模擬開始；兩案各有 1 套 PCS 設為維修中');
+function step(dt){// dt seconds
+ sim.t+=dt*1000;const h=gh(sim.t),[md,base]=sched(h);sim.mode=md;
+ sim.reg+=rnd(-1,1)*Math.sqrt(dt)*1.2;sim.reg*=Math.exp(-dt/900);if(base!==0)sim.reg*=.9;
+ sim.f=60+rnd(-.004,.004)-sim.reg*0.0006;
+ sim.pset=base+(base===0?Math.max(-40,Math.min(40,sim.reg*3)):0);
+ sim.qset=12*Math.sin(sim.t/3.6e6*Math.PI/3);
+ const amb=27+3*Math.sin((h-9)/24*2*Math.PI);
+ const L=PO.filter(p=>p.opt===opt),O=OPT[opt];
+ L.forEach(p=>{if(p.s.st==='trip'&&sim.t>p.s.until){p.s.st='run';alarm('i',p.data.id,'PCS 復歸，重新併聯');}});
+ const aux=BO.length*.045*(.35+.65*Math.max(0,Math.min(1,(amb-22)/10)));sim.aux=aux;
+ let want=(sim.pset>0?(sim.pset+aux)/.975:(sim.pset+aux)*.975);
+ sim.pcur+=Math.max(-0.5*dt,Math.min(0.5*dt,want-sim.pcur));
+ const ok=L.filter(p=>{if(p.s.st!=='run')return false;const s=grpB[opt][p.data.id].reduce((a,b)=>a+b.s.soc,0)/O.per;return sim.pcur>0?s>5:s<95;});
+ const each=ok.length?Math.max(-O.mw,Math.min(O.mw,sim.pcur/ok.length)):0,qe=ok.length?sim.qset/ok.length:0;
+ L.forEach(p=>{const on=ok.includes(p);p.s.p=on?each:0;p.s.q=on?qe:0;
+  p.s.temp+=((amb+8+26*Math.abs(p.s.p)/O.mw)-p.s.temp)*(1-Math.exp(-dt/1200));
+  grpB[opt][p.data.id].forEach(b=>{const pb=p.s.p/O.per;b.s.p=pb;
+   b.s.soc-=(pb>0?pb/.96:pb*.96)*dt/3600/(5.325*b.s.k)*100;b.s.soc=Math.max(0,Math.min(100,b.s.soc));
+   b.s.temp+=((amb-2+9*Math.abs(pb)/5.325*2)-b.s.temp)*(1-Math.exp(-dt/1800));});});
+ PO.filter(p=>p.opt!==opt).forEach(p=>{p.s.p=0;p.s.q=0;});
+ const tot=L.reduce((a,p)=>a+p.s.p,0);sim.poi=(tot>0?tot*.975:tot/.975)-aux;sim.qpoi=L.reduce((a,p)=>a+p.s.q,0)*.97;
+ sim.v=115*(1+sim.qpoi/2000+rnd(-.001,.001));
+ if(Math.random()<dt/2400){const b=BO[Math.floor(Math.random()*BO.length)];b.s.warn=sim.t+25*60e3;b.s.temp+=5;
+  alarm('w',opt==='544'?b.data.id544:b.data.id386,`電池櫃溫度偏高 ${b.s.temp.toFixed(1)}°C，HVAC 加強運轉`);}
+ if(Math.random()<dt/5400){const p=L.filter(x=>x.s.st==='run')[Math.floor(Math.random()*L.length*.9)];if(p){p.s.st='trip';p.s.until=sim.t+20*60e3;alarm('e',p.data.id,'PCS 直流側過電流跳脫，20 分鐘後自動復歸');}}
+ if(md!==sim.lastMode){if(sim.lastMode)alarm('i','EMS',`運轉模式切換：${md}`);sim.lastMode=md;}
+}
+function liveVal(o,a){const s=o.s;if(!s){
+  if(o.kind==='MTR'){const n=+o.data.id.slice(-1),L=PO.filter(p=>p.opt===opt&&p.data.zone===n),S=L.reduce((x,p)=>x+Math.hypot(p.s.p,p.s.q),0);
+   return a==='負載 MVA'?`${S.toFixed(1)} MVA（${(S/60*100).toFixed(0)}%）`:a==='油溫'?`${(40+S/60*35).toFixed(0)}°C`:'第 9 檔（額定）';}
+  if(o.kind==='CGIS'){const n=+o.data.id.slice(-1);return a==='斷路器狀態'?`${PO.filter(p=>p.opt===opt&&p.data.zone===n&&p.s.st==='run').length}/${OPT[opt].zone} 饋線投入`:`${(34.5*(1+sim.qpoi/3000)).toFixed(2)} kV`;}
+  if(o.kind==='GIS')return'3 回併網線路投入';if(o.kind==='AUX')return`${(sim.aux/6*1000).toFixed(0)} kW`;if(o.kind==='GEN')return a==='油位'?'92%':'待機（市電正常）';return'—';}
+ if(o.kind==='BESS'){if(a==='SOC')return s.soc.toFixed(1)+'%';if(a==='電池溫度')return s.temp.toFixed(1)+'°C';return (s.warn>sim.t?'溫度警告・':'')+(o.s.p>0.01?'放電':o.s.p<-0.01?'充電':'待機')+`（${(s.p*1000).toFixed(0)} kW）`;}
+ if(a==='有功 P')return`${s.p.toFixed(2)} MW（${(Math.abs(s.p)/OPT[o.opt].mw*100).toFixed(0)}%）`;if(a==='虛功 Q')return`${s.q.toFixed(2)} MVAr`;
+ return {run:'運轉中',off:'維修中',trip:'跳脫'}[s.st]+`・${s.temp.toFixed(0)}°C`;}
+function line(svg,ser,colr,lo,hi,unit,dash){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return'';const n=sim.hist.length;if(n<2)return'';
+ const X=i=>34+(W-40)*i/(n-1),Y=v=>8+(H-24)*(1-(v-lo)/(hi-lo));
+ return`<polyline fill="none" stroke="${colr}" stroke-width="2" ${dash?'stroke-dasharray="5 4"':''} points="${sim.hist.map((h,i)=>X(i).toFixed(1)+','+Y(ser(h)).toFixed(1)).join(' ')}"/>`;}
+function axes(svg,lo,hi,ticks){const W=svg.clientWidth,H=svg.clientHeight,Y=v=>8+(H-24)*(1-(v-lo)/(hi-lo));const n=sim.hist.length;
+ return ticks.map(v=>`<line x1="34" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity="${v===0?.5:.15}"/><text x="28" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${v}</text>`).join('')+
+  (n>1?`<text x="34" y="${H-3}" font-size="11" fill="currentColor" opacity=".7">${hm(sim.hist[0].t)}</text><text x="${W-6}" y="${H-3}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${hm(sim.hist[n-1].t)}</text>`:'');}
+function draw(){const a=$('cp'),b=$('cs');a.innerHTML=axes(a,-120,120,[-100,0,100])+line(a,h=>h.pset,'#a39d94',-120,120,'',1)+line(a,h=>h.p,'#c8371e',-120,120);
+ b.innerHTML=axes(b,0,100,[0,50,100])+line(b,h=>h.soc,'#2f8a7e',0,100);}
+const roC=new ResizeObserver(draw);roC.observe($('cp'));roC.observe($('cs'));
+function ui(){const L=PO.filter(p=>p.opt===opt),O=OPT[opt],soc=BO.reduce((a,b)=>a+b.s.soc,0)/BO.length,e=BO.reduce((a,b)=>a+Math.max(0,b.s.soc-5)/100*5.325*b.s.k,0);
+ const run=L.filter(p=>p.s.st==='run').length,nal=BO.filter(b=>b.s.warn>sim.t).length+L.filter(p=>p.s.st==='trip').length;
+ $('clk').textContent=new Date(sim.t).toISOString().slice(11,19);$('mode').textContent=sim.mode;
+ const k=[[`${sim.poi.toFixed(1)}`,'併網點 P（MW）',`指令 ${sim.pset.toFixed(1)}・${sim.poi>0.5?'放電':sim.poi<-0.5?'充電':'待命'}`],[sim.qpoi.toFixed(1),'Q（MVAr）',`PF ${(Math.abs(sim.poi)/Math.max(.01,Math.hypot(sim.poi,sim.qpoi))).toFixed(3)}`],[sim.f.toFixed(3),'頻率（Hz）','GPA 60 Hz 系統'],[sim.v.toFixed(1),'併網電壓（kV）','115 kV GIS'],[soc.toFixed(1)+'%','全場平均 SOC','216 櫃'],[e.toFixed(0),'可放電能量（MWh）','SOC 5% 以上'],[`${run}/${O.n}`,'PCS 運轉',`可用率 ${(run/O.n*100).toFixed(1)}%`],[nal,'告警中',`輔電 ${sim.aux.toFixed(1)} MW`]];
+ $('lk').innerHTML=k.map(([v,l,s])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span><em>${esc(s)}</em></div>`).join('');
+ $('zt').innerHTML=[1,2,3,4,5,6].map(z=>{const P=L.filter(p=>p.data.zone===z),B=BO.filter(b=>b.data.zone===z),S=P.reduce((a,p)=>a+Math.hypot(p.s.p,p.s.q),0),sc=B.reduce((a,b)=>a+b.s.soc,0)/B.length;
+  return`<tr><td>第 ${z} 區・CGIS #${z}</td><td class="n">${P.filter(p=>p.s.st==='run').length}/${P.length}</td><td class="n">${P.reduce((a,p)=>a+p.s.p,0).toFixed(1)}</td><td class="n">${P.reduce((a,p)=>a+p.s.q,0).toFixed(1)}</td><td class="n">${sc.toFixed(1)}%<div class="bar"><i style="width:${sc.toFixed(0)}%"></i></div></td><td class="n">${Math.max(...B.map(b=>b.s.temp)).toFixed(1)}°C</td><td class="n">${(S/60*100).toFixed(0)}%</td></tr>`;}).join('');
+ const LC={i:'#7f9bb5',w:'#f2a900',e:'#e01e5a'};
+ $('al').innerHTML=sim.al.map(a=>`<li><time>${hm(a.t)}</time><div><span class="lv" style="background:${LC[a.lv]}"></span><b>${esc(a.dev)}</b>　${esc(a.msg)}</div></li>`).join('');
+ draw();if(sel)info(sel);recolor();}
+function tick(){if(sim.run){const n=Math.max(1,Math.round(sim.speed/10)),dt=sim.speed/n;for(let i=0;i<n;i++)step(dt);
+  const soc=BO.reduce((a,b)=>a+b.s.soc,0)/BO.length;sim.hist.push({t:sim.t,p:sim.poi,pset:sim.pset,soc});if(sim.hist.length>240)sim.hist.shift();}ui();}
+function spd(s){sim.speed=s;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===s));}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{spd(+b.dataset.s);sim.run=true;$('pause').textContent='暫停';});
+$('pause').onclick=()=>{sim.run=!sim.run;$('pause').textContent=sim.run?'暫停':'繼續';};
+/* ---- transport simulation ---- */
+const XS=112,ZERO=new THREE.Matrix4().makeScale(1e-5,1e-5,1e-5);
+{const yd=new THREE.Mesh(new THREE.PlaneGeometry(36,90),new THREE.MeshStandardMaterial({color:0x9c968b,roughness:1}));yd.rotation.x=-Math.PI/2;yd.position.set(XS+6,0.14,0);yd.receiveShadow=true;scene.add(yd);
+ const sm=new THREE.MeshStandardMaterial({color:0xeceae4,roughness:.8});for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(2.44,2.9,6.06),sm);b.position.set(XS+14+(i%3)*3.6,1.6+Math.floor(i/3)*2.95,-30);b.castShadow=true;scene.add(b);}
+ const pm=new THREE.MeshStandardMaterial({color:0x7f9bb5,roughness:.8});for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.9,9.5),pm);b.position.set(XS+14+i*3.8,1.6,25);b.castShadow=true;scene.add(b);}
+ sprite('設備暫存區（假設）',XS+6,9,0,3.4,'#3a3530',lotG);}
+function partsVis(o,show){o.parts.forEach(([m,i],j)=>{m.setMatrixAt(i,show?o.mats[j]:ZERO);m.instanceMatrix.needsUpdate=true;m.boundingSphere=null;});}
+const YEL=new THREE.MeshStandardMaterial({color:0xf2b705,roughness:.55,metalness:.2}),DK=new THREE.MeshStandardMaterial({color:0x2b2b2b,roughness:.7}),GL=new THREE.MeshStandardMaterial({color:0x6f8fa8,roughness:.2,metalness:.3});
+function mk(geo,mat,x,y,z,p){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;p.add(m);return m;}
+function carrier(n){const g=new THREE.Group(),W=5.4,L=9.6,H=9.4,bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+ [-1,1].forEach(sx=>[-1,1].forEach(sz=>{mk(bx(.5,H-1.2,.5),YEL,sx*W/2,(H-1.2)/2+.9,sz*(L/2-.5),g);
+  [-.65,.65].forEach(o=>{const w=mk(new THREE.CylinderGeometry(.55,.55,.45,16),DK,sx*W/2,.55,sz*(L/2-.5)+o,g);w.rotation.z=Math.PI/2;});
+  mk(bx(.7,.5,1.9),YEL,sx*W/2,1.05,sz*(L/2-.5),g);}));
+ [-1,1].forEach(s=>{mk(bx(.7,.9,L),YEL,s*W/2,H-.4,0,g);mk(bx(W,.6,.6),YEL,0,H-.5,s*(L/2-.5),g);});
+ mk(bx(1.7,1.9,1.9),YEL,W/2+.2,H+.95,L/2-1.3,g);mk(bx(1.75,.9,1.95),GL,W/2+.2,H+1.25,L/2-1.3,g);mk(bx(1.3,1.1,3.2),DK,-W/2,H+.55,0,g);
+ const sp=new THREE.Group();g.add(sp);mk(bx(2.5,.35,6.1),DK,0,.18,0,sp);
+ const pay=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0xeceae4,roughness:.8}));pay.castShadow=true;pay.visible=false;sp.add(pay);
+ const cab=[];[-1,1].forEach(a=>[-1,1].forEach(b=>{const c=mk(bx(.06,1,.06),DK,a*1.05,0,b*2.6,g);cab.push(c);}));
+ sprite(`跨運車 ${n} 號`,0,H+4,0,1.8,'#141210',g);scene.add(g);
+ return{g,sp,pay,cab,H,q:[],busy:false,pos:{x:XS,z:n===1?-12:12},h:0,y:6.7,home:n===1?-12:12};}
+const tr={on:false,speed:50,cars:[carrier(1),carrier(2)],jobs:[],done:0,total:0,clock:0};window.__tr=tr;
+tr.cars.forEach(c=>{c.g.position.set(c.pos.x,0,c.pos.z);c.g.visible=false;c.sp.position.y=c.y;});
+function aisles(){const iv=[];objs.filter(o=>(o.kind==='BESS'||o.kind==='PCS')).forEach(o=>iv.push([o.data.z-o.data.d/2,o.data.z+o.data.d/2]));
+ iv.push([-120,-S.frame.d/2],[S.frame.d/2,120]);iv.sort((a,b)=>a[0]-b[0]);const m=[];iv.forEach(v=>{const l=m[m.length-1];if(l&&v[0]<=l[1])l[1]=Math.max(l[1],v[1]);else m.push([...v]);});
+ const A=[];for(let i=1;i<m.length;i++)if(m[i][0]-m[i-1][1]>3)A.push((m[i][0]+m[i-1][1])/2);return A;}
+const AIS=aisles(),near=z=>AIS.reduce((a,b)=>Math.abs(b-z)<Math.abs(a-z)?b:a);
+function route(a,b){const za=near(a.x===XS?b.z:a.z);return[{x:a.x,z:za},{x:b.x,z:za},{x:b.x,z:b.z}];}
+function plan(c,job){const pk={x:XS,z:c.home+(c.home<0?-16:16)};const q=[];
+ [pk.x===c.pos.x?[{x:XS,z:pk.z}]:route(c.pos,pk)].flat().forEach(p=>q.push({t:'mv',...p}));
+ q.push({t:'dn',y:job.h+.3},{t:'grab',job},{t:'up'});route(pk,job).forEach(p=>q.push({t:'mv',...p,load:1}));
+ q.push({t:'dn',y:job.h+.3},{t:'drop',job},{t:'up'});c.q=q;c.cur=pk;}
+function trStart(){tr.on=true;tr.clock=0;tr.done=0;const P=PO.filter(p=>p.opt===opt),jb=[[],[]];
+ [...P].sort((a,b)=>a.data.zone-b.data.zone||a.data.x-b.data.x).forEach(p=>{const L=jb[p.data.zone<=3?0:1];L.push({o:p,x:p.data.x,z:p.data.z,len:9.5,h:2.9,col:OPT[opt].col});
+  grpB[opt][p.data.id].forEach(b=>L.push({o:b,x:b.data.x,z:b.data.z,len:6.06,h:2.9,col:0xeceae4}));});
+ tr.jobs=jb;tr.total=jb[0].length+jb[1].length;[...BO,...P].forEach(o=>partsVis(o,false));
+ tr.cars.forEach(c=>{c.g.visible=true;c.q=[];c.pos={x:XS,z:c.home};c.h=0;c.y=6.7;c.pay.visible=false;c.g.position.set(XS,0,c.home);c.g.rotation.y=0;});
+ $('trgo').textContent='停止搬運';}
+window.__trStart=trStart;
+function trStop(all){tr.on=false;objs.forEach(o=>{if(o.kind==='BESS'||o.kind==='PCS')partsVis(o,true);});tr.cars.forEach(c=>c.g.visible=false);$('trgo').textContent='開始搬運';if(all)trText(true);}
+function trText(fin){const hrs=tr.clock/3600;$('trbar').style.width=(tr.total?tr.done/tr.total*100:0)+'%';
+ $('trtx').textContent=fin?`已全部就定位。本方案共 ${tr.total||PO.filter(p=>p.opt===opt).length+216} 趟。`:`已安裝 ${tr.done}/${tr.total}（PCS＋TR ${OPT[opt].n} 套、BESS 216 櫃）｜累計作業 ${hrs.toFixed(1)} 小時，約 ${(hrs/8).toFixed(1)} 個 8 小時工作天（2 台車同時作業）`;}
+function hd(dx,dz,cur){let h=Math.atan2(dx,dz);while(h-cur>Math.PI/2)h-=Math.PI;while(cur-h>Math.PI/2)h+=Math.PI;return h;}
+function trUpdate(dtr){if(!tr.on)return;const dt=dtr*tr.speed;let busy=false;
+ tr.cars.forEach((c,k)=>{if(!c.q.length){const j=tr.jobs[k].shift();if(j)plan(c,j);else if(Math.hypot(c.pos.x-XS,c.pos.z-c.home)>.5&&!c.parked){c.parked=1;c.q=route(c.pos,{x:XS,z:c.home}).map(p=>({t:'mv',...p}));}}
+  if(!c.q.length)return;busy=true;let s=c.q[0],rem=dt;
+  while(s&&rem>0){
+   if(s.t==='mv'){const dx=s.x-c.pos.x,dz=s.z-c.pos.z,d=Math.hypot(dx,dz);if(d<.01){c.q.shift();s=c.q[0];continue;}
+    const th=hd(dx,dz,c.h);if(Math.abs(th-c.h)>.002){const st=.35*rem,dh=th-c.h;if(Math.abs(dh)<=st){rem-=Math.abs(dh)/.35;c.h=th;}else{c.h+=Math.sign(dh)*st;rem=0;}continue;}
+    const v=s.load?2.5:3.5,mv=Math.min(d,v*rem);c.pos.x+=dx/d*mv;c.pos.z+=dz/d*mv;rem-=mv/v;}
+   else if(s.t==='dn'){const mv=Math.min(c.y-s.y,.25*rem);c.y-=mv;rem-=mv/.25;if(c.y-s.y<.001){c.q.shift();s=c.q[0];}}
+   else if(s.t==='up'){const mv=Math.min(6.7-c.y,.25*rem);c.y+=mv;rem-=mv/.25;if(6.7-c.y<.001){c.q.shift();s=c.q[0];}}
+   else{s.w=(s.w||0)+rem;if(s.w<15){rem=0;}else{rem=s.w-15;const j=s.job;
+     if(s.t==='grab'){c.pay.visible=true;c.pay.scale.set(j.len>7?2.6:2.44,j.h,j.len);c.pay.position.y=-j.h/2;c.pay.material.color.setHex(j.col);}
+     else{c.pay.visible=false;partsVis(j.o,true);tr.done++;tr.clock+=300;}c.q.shift();s=c.q[0];}}}
+  c.g.position.set(c.pos.x,0,c.pos.z);c.g.rotation.y=c.h;c.sp.position.y=c.y;
+  c.cab.forEach(cb=>{const top=c.H-.8,len=Math.max(.1,top-c.y);cb.scale.y=len;cb.position.y=c.y+len/2;});});
+ if(busy)tr.clock+=dt;else{tr.on=false;$('trgo').textContent='重新搬運';tr.cars.forEach(c=>c.parked=0);}
+ if(tr.on||!busy)trText(!busy&&tr.done>=tr.total);
+ if($('trf').checked&&tr.cars[0].g.visible){const p=tr.cars[0].g.position,nt=ctl.target.clone().lerp(new THREE.Vector3(p.x,2,p.z),.08);cam.position.add(nt.clone().sub(ctl.target));ctl.target.copy(nt);}}
+function tspd(s){tr.speed=s;document.querySelectorAll('[data-ts]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ts===s));}
+document.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>tspd(+b.dataset.ts));tspd(50);
+$('trgo').onclick=()=>{if(tr.on)trStop();else{trStart();if(!$('trf').checked)go(...V.yard);}};
+$('trfin').onclick=()=>trStop(true);
+$('trf').onchange=e=>{if(e.target.checked){const p=tr.cars[0].g.position;go([p.x+30,28,p.z+40],[p.x,2,p.z]);}};
+spd(60);for(let i=0;i<30;i++){step(6);}sim.pcur=sim.pset;
+setOpt(opt,true);legend();$('load').remove();tick();setInterval(tick,1000);
+let lastT=0;R.setAnimationLoop(t=>{const dtr=Math.min(.1,(t-(lastT||t))/1000);lastT=t;trUpdate(dtr);anim&&anim(t);fly&&fly(t);ctl.update();R.render(scene,cam);});
 }
 </script>
 </body>
